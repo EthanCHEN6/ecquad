@@ -30,7 +30,8 @@ chk <- check_design(beta, x, sigma, ylim = c(0, 22))
 
 ```{r simulate}
 dat <- simulate_quad(beta, x, sigma, seed)
-knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
+
+knitr::kable(dat[, c("x", "mu", "y1")], digits = 2)
 ```
 
 ## 3. Data entry
