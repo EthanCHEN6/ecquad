@@ -37,13 +37,25 @@ knitr::kable(dat[, c("x", "mu", "y1")], digits = 2)
 ## 3. Data entry
 
 ```{r import}
-## Option A: typed by hand from your paper
-## paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquad"))
-## Option B: transcribed by an AI from your photo (record the tool and prompt)
-## ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
-paper <- data.frame(x = dat$x, y = dat$y1)   # placeholder: replace with your import
-compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
+paper <- read.csv(system.file("extdata", "typed.csv",
+                              package = "ethanquad"))
+
+ai <- read.csv(system.file("extdata", "ai.csv",
+                           package = "ethanquad"))
+
+truth <- data.frame(x = dat$x, y = dat$y1)
+
+compare_datasets(truth, paper)
+
+sum(is.na(ai$y))
+
+keep <- !is.na(ai$y)
+
+compare_datasets(truth[keep, ], ai[keep, ])
 ```
+
+My manual transcription had three differences greater than 0.05, with a maximum absolute difference of 0.4 and an RMSE of 0.084. The AI identified 27 out of 30 points, with seven differences greater than 0.05, a maximum absolute difference of 1.0, and an RMSE of 0.198. I found that my manual transcription was more accurate for this graph.
+
 
 ## 4. Fit
 
