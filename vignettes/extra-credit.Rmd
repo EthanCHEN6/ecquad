@@ -61,23 +61,97 @@ My manual transcription had three differences greater than 0.05, with a maximum 
 
 ```{r fit}
 res <- fit_quad(transform(paper, y1 = y), "y1", beta)
+
 knitr::kable(res$table, digits = 3)
-res$sigma_hat
+
+sigma_table <- data.frame(
+  Estimated = res$sigma_hat,
+  Assigned = sigma
+)
+
+knitr::kable(sigma_table, digits = 3)
 ```
+
+I found that all three 95% confidence intervals contained the true coefficients. The estimated error standard deviation was 1.989, which was close to my assigned value of 2.10.
+
+### Standard error check
+
+```{r}
+X <- cbind(1, paper$x, paper$x^2)
+
+sigma_hat <- res$sigma_hat
+
+V <- sigma_hat^2 * solve(crossprod(X))
+
+se_matrix <- sqrt(diag(V))
+se_lm <- summary(res$fit)$coefficients[, 2]
+
+cbind(se_matrix, se_lm)
+
+all.equal(unname(se_matrix), unname(se_lm))
+```
+
+I obtained the same standard errors using the matrix formula and the linear regression output.
 
 ## 5. Overlay
 
 ```{r overlay}
 plot_overlay(transform(paper, y1 = y), res$fit, beta)
-curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+
+fitted_points <- curve_table(res$fit, seq(-7, 7, by = 1))
+
+knitr::kable(fitted_points, digits = 1)
 ```
+
+### Residual plot
+
+```{r}
+plot(fitted(res$fit), residuals(res$fit),
+     xlab = "Fitted values",
+     ylab = "Residuals",
+     pch = 19)
+
+abline(h = 0, lty = 2, col = "red")
+```
+
+
+
 
 ## 6. Do the standard errors mean what we say?
 
 ```{r mc, cache = TRUE}
-knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
+mc <- mc_check(beta, x, sigma,
+               nrep = 1000, seed = seed)
+
+knitr::kable(mc, digits = 3)
 ```
+
+### Rounding comparison
+
+```{r}
+res_rounded <- fit_quad(dat, "y1", beta)
+res_exact <- fit_quad(dat, "y", beta)
+
+rounding_table <- data.frame(
+  Term = c("b0", "b1", "b2"),
+  Estimate_rounded = res_rounded$table$estimate,
+  Estimate_exact = res_exact$table$estimate,
+  SE_rounded = res_rounded$table$se,
+  SE_exact = res_exact$table$se
+)
+
+knitr::kable(rounding_table, digits = 2)
+```
+
+
+
 
 ## 7. Reflection
 
 Write 150-300 words (see the assignment).
+
+```{r}
+round(cov2cor(vcov(res$fit)), 3)
+sqrt(mean((dat$y - dat$y1)^2))
+```
+
