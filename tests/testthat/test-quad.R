@@ -18,3 +18,18 @@ test_that("standard errors match the matrix formula", {
   se <- fit$sigma_hat * sqrt(diag(solve(crossprod(X))))
   expect_equal(fit$table$se, unname(se), tolerance = 1e-8)
 })
+
+
+test_that("Imported data have 30 distinct x values", {
+  typed <- read.csv(system.file("extdata", "typed.csv",
+                                package = "ethanquad"))
+  
+  ai <- read.csv(system.file("extdata", "ai.csv",
+                             package = "ethanquad"))
+  
+  expect_equal(nrow(typed), 30)
+  expect_equal(length(unique(typed$x)), 30)
+  
+  expect_equal(nrow(ai), 30)
+  expect_equal(length(unique(ai$x)), 30)
+})

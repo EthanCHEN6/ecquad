@@ -2,7 +2,7 @@
 title: "Extra credit: fitting a quadratic to hand-plotted data"
 author: "Yitian(Ethan) Chen"
 date: "`r Sys.Date()`"
-output: rmarkdown::html_vignette
+output: rmarkdown::pdf_document
 vignette: >
   %\VignetteIndexEntry{Extra credit: fitting a quadratic to hand-plotted data}
   %\VignetteEngine{knitr::rmarkdown}
@@ -119,12 +119,14 @@ abline(h = 0, lty = 2, col = "red")
 
 ## 6. Do the standard errors mean what we say?
 
-```{r mc, cache = TRUE}
+```{r mc}
 mc <- mc_check(beta, x, sigma,
                nrep = 1000, seed = seed)
 
 knitr::kable(mc, digits = 3)
 ```
+
+I found that the empirical standard deviations were close to the reported standard errors. The coverage rates were also close to 95%, which is what I expected.
 
 ### Rounding comparison
 
@@ -143,15 +145,39 @@ rounding_table <- data.frame(
 knitr::kable(rounding_table, digits = 2)
 ```
 
-
-
-
-## 7. Reflection
-
-Write 150-300 words (see the assignment).
+I found no changes in the estimates or standard errors to two decimal places after rounding.
 
 ```{r}
 round(cov2cor(vcov(res$fit)), 3)
 sqrt(mean((dat$y - dat$y1)^2))
 ```
+
+
+
+## 7. Reflection
+
+In my analysis, all three 95% confidence intervals contained the true coefficients. However, I would not expect this to happen every time because different random samples can give different estimates and confidence intervals. My estimated error standard deviation was 1.989, which was close to my assigned value of 2.10.
+
+I noticed that rounding introduced very little error compared with the other steps. My manual transcription had an RMSE of 0.084, while the AI transcription had an RMSE of 0.198 for the points it identified. I found that the AI method produced more error, although it was difficult to separate the plotting error from the transcription error.
+
+The intercept and quadratic coefficient had a relatively strong negative correlation of -0.744. I think this is because a larger quadratic coefficient can be partly balanced by a smaller intercept when fitting the same data.
+
+I was surprised that the AI correctly identified most of the points from my hand-drawn graph. However, it missed three points and had a maximum absolute error of 1.0. Without the original R data, I would read the uncertain points again using the grid lines and compare the AI results with my manual readings.
+
+
+## 8. AI use
+
+I used ChatGPT to read the observed data points from my hand-drawn graph. I also used ChatGPT to identify any answers that need correcting. It also help me tidy up the code and improve the grammar after I fix the problems. I drew the original points, true curve, and fitted curve on graph paper myself and wrote code by myself.
+
+**Model:** ChatGPT (GPT-6.2)
+
+**Prompt for data transcription:**
+
+This is a photograph of my hand-plotted graph on 1 mm graph paper. Both axes use a scale of 1 cm per unit, so each small grid square represents 0.1 units.
+
+For each x value from -7.5 to 7.0 in increments of 0.5, read the y coordinate of the black observed data point to the nearest 0.1.
+
+Please distinguish the observed data points from the pencil-drawn true curve. Return a CSV with two columns, x and y, containing 30 rows. If a point is missing or ambiguous, enter NA rather than guessing.
+
+
 
